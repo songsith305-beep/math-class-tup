@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#cfd8ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0f2e" media="(prefers-color-scheme: dark)">
+  <title>คณิตศาสตร์ By ครูทรงสิทธิ์ SS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&family=Sarabun:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="student">
+  <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <!-- แถบเมนูด้านบน (กระจกลอย) — เมนูนักเรียน -->
+  <header class="topbar glass">
+    <a class="brand" href="#/"><span class="brand-logo" aria-hidden="true">∑</span><span class="brand-text">คณิตศาสตร์ <small>By ครูทรงสิทธิ์ SS</small></span></a>
+    <nav class="nav-links" aria-label="เมนูหลัก">
+      <a class="nav-link" href="#/" data-nav="home">🏠 หน้าแรก</a>
+    </nav>
+    <div class="topbar-spacer"></div>
+    <a class="btn btn-sm hide-mobile" href="admin.html" data-admin-only hidden>⚙️ Admin</a>
+    <button class="btn btn-sm" data-account aria-label="บัญชีของฉัน">👤 <span class="user-chip" data-username></span></button>
+    <button class="btn btn-sm hide-mobile" data-logout>ออกจากระบบ</button>
+  </header>
+
+  <main id="view" class="container" aria-live="polite"></main>
+
+  <!-- Tab bar ด้านล่างจอ (มือถือ) -->
+  <nav class="tabbar glass" aria-label="เมนูหลัก">
+    <a class="tab" href="#/" data-nav="home"><span class="ico">🏠</span>หน้าแรก</a>
+    <button class="tab" data-account><span class="ico">👤</span>บัญชี</button>
+  </nav>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

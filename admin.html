@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#cfd8ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0f2e" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex">
+  <title>Admin · คณิตศาสตร์ By ครูทรงสิทธิ์ SS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&family=Sarabun:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="admin">
+  <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <!-- แถบเมนูด้านบน — เมนูของ Admin (แยกจากของนักเรียน) -->
+  <header class="topbar glass">
+    <a class="brand" href="#/"><span class="brand-logo" aria-hidden="true">∑</span><span class="brand-text">คณิตศาสตร์ <small>By ครูทรงสิทธิ์ SS</small></span><span class="badge-role">Admin</span></a>
+    <nav class="nav-links" aria-label="เมนูผู้ดูแล">
+      <a class="nav-link" href="#/" data-nav="dashboard">📊 ภาพรวม</a>
+      <a class="nav-link" href="#/grades" data-nav="grades">🏫 ระดับชั้น</a>
+      <a class="nav-link" href="#/topics" data-nav="topics">🗂️ เรื่อง</a>
+      <a class="nav-link" href="#/videos" data-nav="videos">🎬 คลิป</a>
+      <a class="nav-link" href="#/docs" data-nav="docs">📎 เอกสาร</a>
+      <a class="nav-link" href="#/users" data-nav="users">👥 ผู้ใช้</a>
+    </nav>
+    <div class="topbar-spacer"></div>
+    <button class="btn btn-sm" data-account aria-label="บัญชีของฉัน">👤 <span class="user-chip" data-username></span></button>
+    <button class="btn btn-sm hide-mobile" data-logout>ออกจากระบบ</button>
+  </header>
+
+  <main id="view" class="container" aria-live="polite"></main>
+
+  <!-- Tab bar ด้านล่างจอ (มือถือ) -->
+  <nav class="tabbar glass" aria-label="เมนูผู้ดูแล">
+    <a class="tab" href="#/" data-nav="dashboard"><span class="ico">📊</span>ภาพรวม</a>
+    <a class="tab" href="#/grades" data-nav="grades"><span class="ico">🏫</span>ชั้น</a>
+    <a class="tab" href="#/topics" data-nav="topics"><span class="ico">🗂️</span>เรื่อง</a>
+    <a class="tab" href="#/videos" data-nav="videos"><span class="ico">🎬</span>คลิป</a>
+    <a class="tab" href="#/docs" data-nav="docs"><span class="ico">📎</span>เอกสาร</a>
+    <a class="tab" href="#/users" data-nav="users"><span class="ico">👥</span>ผู้ใช้</a>
+  </nav>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

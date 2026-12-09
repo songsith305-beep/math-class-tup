@@ -1,0 +1,626 @@
+/* =============================================================
+   คณิตศาสตร์ By ครูทรงสิทธิ์ SS — ธีม Liquid Glass
+   ปรับความใส / ความเบลอ / ความโค้ง ได้จากตัวแปรด้านล่างนี้จุดเดียว
+   ============================================================= */
+:root {
+  /* --- กระจก --- */
+  --glass-bg: rgba(255, 255, 255, 0.22);
+  --glass-bg-strong: rgba(255, 255, 255, 0.42);   /* modal, เมนู */
+  --glass-bg-flat: rgba(255, 255, 255, 0.30);     /* องค์ประกอบซ้อนในกระจก (ไม่เบลอซ้ำ) */
+  --glass-border: rgba(255, 255, 255, 0.45);
+  --glass-blur: 20px;
+  --glass-saturate: 180%;
+  --glass-shadow: 0 12px 32px rgba(45, 30, 110, 0.16), 0 2px 6px rgba(45, 30, 110, 0.08);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+  --glass-shine: rgba(255, 255, 255, 0.55);       /* แสงสะท้อนวิ่งตามเมาส์ */
+
+  /* --- รูปทรง --- */
+  --radius: 24px;
+  --radius-sm: 16px;
+  --radius-pill: 999px;
+
+  /* --- สี (ผ่าน WCAG AA บนกระจกสีอ่อน) --- */
+  --text: #1a1838;
+  --text-soft: #3b3862;
+  --accent: #4a3aed;
+  --accent-2: #c2357c;
+  --accent-grad: linear-gradient(135deg, #5b4bff 0%, #9b4bea 55%, #d8458e 100%);
+  --danger: #b4203f;
+  --ok: #0c6b47;
+  --text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+  --input-bg: rgba(255, 255, 255, 0.55);
+
+  /* --- พื้นหลัง ฟ้า-ม่วง-ชมพูอ่อน --- */
+  --bg-base: linear-gradient(135deg, #c9e2ff 0%, #dcd3ff 45%, #ffd6ea 100%);
+  --blob-1: rgba(92, 170, 255, 0.75);
+  --blob-2: rgba(160, 110, 255, 0.70);
+  --blob-3: rgba(255, 130, 190, 0.65);
+  --blob-4: rgba(120, 230, 255, 0.55);
+
+  /* --- อนิเมชัน --- */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-head: 'Prompt', 'Sarabun', system-ui, sans-serif;
+  --font-body: 'Sarabun', 'Prompt', system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+/* ---------- Dark mode อัตโนมัติ ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: rgba(20, 20, 30, 0.35);
+    --glass-bg-strong: rgba(24, 22, 40, 0.62);
+    --glass-bg-flat: rgba(255, 255, 255, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    --glass-shine: rgba(255, 255, 255, 0.16);
+
+    --text: #f4f2ff;
+    --text-soft: #cdc9ee;
+    --accent: #b3a8ff;
+    --accent-2: #ff9cc8;
+    --danger: #ff8fa6;
+    --ok: #7be3b5;
+    --text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --input-bg: rgba(10, 10, 24, 0.45);
+
+    --bg-base: linear-gradient(135deg, #070b24 0%, #160f3d 50%, #2b0f35 100%);
+    --blob-1: rgba(40, 90, 220, 0.55);
+    --blob-2: rgba(110, 50, 220, 0.55);
+    --blob-3: rgba(200, 50, 130, 0.45);
+    --blob-4: rgba(30, 150, 200, 0.35);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- ถ้าเบราว์เซอร์ไม่รองรับ backdrop-filter: ใช้พื้นทึบขึ้น ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-bg: rgba(255, 255, 255, 0.82); --glass-bg-strong: rgba(255, 255, 255, 0.94); }
+  @media (prefers-color-scheme: dark) {
+    :root { --glass-bg: rgba(26, 24, 44, 0.9); --glass-bg-strong: rgba(26, 24, 44, 0.96); }
+  }
+}
+
+/* ---------- มือถือ: เบลอน้อยลงนิด เพื่อความลื่น ---------- */
+@media (max-width: 768px) {
+  :root { --glass-blur: 16px; --radius: 22px; }
+}
+
+/* =============================================================
+   พื้นฐาน
+   ============================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg-base);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 500; line-height: 1.3; margin: 0 0 .4em; text-shadow: var(--text-shadow); }
+h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); }
+h3 { font-size: 1.1rem; }
+p { margin: 0 0 .8em; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.muted { color: var(--text-soft); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+/* ---------- วงกลมสีเบลอ (blob) ลอยอยู่ด้านหลัง ----------
+   ใช้ radial-gradient แทน filter: blur เพื่อให้มือถือไม่กระตุก */
+.bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bg-blobs span {
+  position: absolute;
+  width: 55vmax; height: 55vmax;
+  border-radius: 50%;
+  will-change: transform;
+  animation: float 26s ease-in-out infinite alternate;
+}
+.bg-blobs span:nth-child(1) { background: radial-gradient(circle, var(--blob-1) 0%, transparent 65%); top: -18vmax; left: -15vmax; }
+.bg-blobs span:nth-child(2) { background: radial-gradient(circle, var(--blob-2) 0%, transparent 65%); top: 20vh; right: -22vmax; animation-duration: 32s; animation-delay: -8s; }
+.bg-blobs span:nth-child(3) { background: radial-gradient(circle, var(--blob-3) 0%, transparent 65%); bottom: -25vmax; left: 10vw; animation-duration: 38s; animation-delay: -14s; }
+.bg-blobs span:nth-child(4) { background: radial-gradient(circle, var(--blob-4) 0%, transparent 65%); top: 35vh; left: -20vmax; width: 40vmax; height: 40vmax; animation-duration: 29s; animation-delay: -4s; }
+@keyframes float {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(8vw, 6vh, 0) scale(1.12); }
+  100% { transform: translate3d(-6vw, 10vh, 0) scale(0.95); }
+}
+
+/* =============================================================
+   กระจก (Glass)
+   ============================================================= */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  isolation: isolate;
+}
+/* ไฮไลต์สะท้อนแสงที่ขอบบน */
+.glass::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.06) 32%, transparent 55%);
+  pointer-events: none;
+  z-index: -1;
+}
+@media (prefers-color-scheme: dark) {
+  .glass::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, transparent 45%); }
+}
+.glass-strong { background: var(--glass-bg-strong); }
+
+/* กระจกซ้อนด้านใน: ไม่ใช้ backdrop-filter ซ้ำ (กันมือถือกระตุก) */
+.glass-flat {
+  background: var(--glass-bg-flat);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--glass-highlight);
+}
+
+/* เอฟเฟกต์ liquid: ยกขึ้นเมื่อ hover + แสงสะท้อนวิ่งตามเมาส์ (--mx, --my ตั้งจาก app.js) */
+.liquid {
+  transition: transform .45s var(--spring), box-shadow .35s var(--ease), background .3s;
+  cursor: pointer;
+  overflow: hidden;
+}
+.liquid::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle 180px at var(--mx, 50%) var(--my, 0%), var(--glass-shine), transparent 70%);
+  opacity: 0;
+  transition: opacity .35s;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .liquid:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 20px 44px rgba(45, 30, 110, 0.22), var(--glass-highlight); }
+  .liquid:hover::after { opacity: 1; }
+}
+.liquid:active { transform: scale(0.97); transition-duration: .15s; }
+
+/* =============================================================
+   แถบเมนูด้านบน (กระจกลอย)
+   ============================================================= */
+.topbar {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 24px);
+  max-width: 1160px;
+  margin: 12px auto 0;
+  padding: 8px 10px 8px 18px;
+  border-radius: var(--radius-pill);
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-head); font-weight: 500; font-size: 1.1rem;
+  color: var(--text); white-space: nowrap;
+}
+.brand:hover { text-decoration: none; }
+/* ชื่อเว็บ: "คณิตศาสตร์" + ชื่อครูตัวเล็ก (บนมือถือขึ้นบรรทัดใหม่) */
+.brand { min-width: 0; }
+.brand-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.brand-text small { font-size: .78em; font-weight: 400; color: var(--text-soft); }
+@media (max-width: 560px) {
+  .brand-text { white-space: normal; line-height: 1.15; }
+  .brand-text small { display: block; font-size: .72rem; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-chip { max-width: 84px; }
+  /* หน้า admin มีป้าย Admin เพิ่ม: ปุ่มบัญชีแสดงแค่ไอคอน 👤 เพื่อให้ชื่อเว็บไม่ถูกตัด */
+  body[data-page="admin"] .user-chip { display: none; }
+}
+.brand-logo {
+  width: 34px; height: 34px; border-radius: 11px;
+  display: grid; place-items: center;
+  background: var(--accent-grad); color: #fff; font-size: 1.05rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px rgba(91,75,255,.35);
+}
+.badge-role {
+  font-size: .72rem; padding: 2px 10px; border-radius: var(--radius-pill);
+  background: var(--accent-grad); color: #fff; font-family: var(--font-head); font-weight: 400;
+}
+.nav-links { display: flex; gap: 4px; margin-left: 8px; }
+.nav-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--radius-pill);
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--text-soft); font-family: var(--font-head); font-weight: 400; font-size: .95rem;
+  white-space: nowrap;
+  transition: background .25s, color .25s, transform .4s var(--spring);
+}
+.nav-link:hover { background: var(--glass-bg-flat); color: var(--text); text-decoration: none; }
+.nav-link:active { transform: scale(.92); }
+.nav-link.active { background: var(--glass-bg-strong); color: var(--text); box-shadow: var(--glass-highlight); }
+.topbar-spacer { flex: 1; }
+.topbar .search { max-width: 280px; }
+.user-chip { font-size: .9rem; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+
+/* =============================================================
+   Tab bar ด้านล่างจอ (มือถือ แบบ iOS)
+   ============================================================= */
+.tabbar {
+  position: fixed;
+  left: 50%; bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: none;
+  width: calc(100% - 24px); max-width: 520px;
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  justify-content: space-around;
+}
+.tab {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 6px 4px; border: 0; background: transparent; cursor: pointer;
+  border-radius: var(--radius-pill);
+  color: var(--text-soft); font-family: var(--font-head); font-size: .7rem; font-weight: 400;
+  transition: background .25s, color .25s, transform .4s var(--spring);
+}
+.tab .ico { font-size: 1.25rem; line-height: 1.2; }
+.tab:active { transform: scale(.88); }
+.tab.active { color: var(--accent); background: var(--glass-bg-strong); box-shadow: var(--glass-highlight); font-weight: 500; }
+.tab:hover { text-decoration: none; }
+
+/* จอแคบกว่า 1024px: ย้ายเมนูไปเป็น tab bar ด้านล่าง */
+@media (max-width: 1024px) {
+  .tabbar { display: flex; }
+  .nav-links { display: none !important; }
+  body .container { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 768px) {
+  .hide-mobile { display: none !important; }
+  .topbar { padding: 6px 8px 6px 12px; gap: 8px; }
+  .brand-text { font-size: 1rem; }
+}
+
+/* =============================================================
+   เนื้อหา
+   ============================================================= */
+.container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 24px 16px 60px; }
+@media (max-width: 768px) { .container { padding: 18px 12px calc(110px + env(safe-area-inset-bottom)); } }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 8px 4px 18px; }
+.page-head p { margin: 0; color: var(--text-soft); }
+.section { padding: 22px; margin-bottom: 20px; }
+@media (max-width: 768px) { .section { padding: 16px; } }
+
+/* ---------- breadcrumb ---------- */
+.breadcrumb {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  padding: 6px 14px; margin: 0 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: .9rem; list-style: none;
+}
+.breadcrumb li { display: inline-flex; align-items: center; gap: 4px; color: var(--text-soft); }
+.breadcrumb li + li::before { content: '›'; margin: 0 4px; opacity: .7; }
+.breadcrumb a { color: var(--text); font-weight: 500; }
+.breadcrumb li:last-child { color: var(--text); }
+
+/* ---------- ช่องค้นหา ---------- */
+.search { position: relative; flex: 1; }
+.search input {
+  width: 100%;
+  padding: 10px 16px 10px 40px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--input-bg);
+  box-shadow: var(--glass-highlight);
+  outline: none;
+  transition: box-shadow .25s, background .25s;
+}
+.search input:focus { box-shadow: 0 0 0 3px rgba(91, 75, 255, .28), var(--glass-highlight); }
+.search::before { content: '🔍'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: .9rem; opacity: .75; }
+
+/* ---------- กริดการ์ด ---------- */
+.grid { display: grid; gap: 16px; }
+.grid-grades { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.grid-topics { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.grid-videos { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+@media (max-width: 480px) {
+  .grid-grades { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .grid-topics, .grid-videos { grid-template-columns: 1fr; gap: 12px; }
+}
+
+.card { display: block; color: var(--text); padding: 18px; text-align: left; width: 100%; }
+.card:hover { text-decoration: none; }
+
+.grade-card { padding: 22px 18px; min-height: 140px; display: flex; flex-direction: column; justify-content: space-between; }
+.grade-card .grade-name {
+  font-family: var(--font-head); font-weight: 500; font-size: 2.2rem; line-height: 1.1;
+  background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  .grade-card .grade-name { background: linear-gradient(135deg, #c8c0ff, #ffb3d6); -webkit-background-clip: text; background-clip: text; }
+}
+.grade-card .meta { font-size: .9rem; color: var(--text-soft); }
+
+.topic-card { display: flex; gap: 14px; align-items: flex-start; }
+.topic-card .topic-ico {
+  flex: none; width: 46px; height: 46px; border-radius: 14px;
+  display: grid; place-items: center; font-size: 1.3rem;
+  background: var(--glass-bg-flat); border: 1px solid var(--glass-border);
+}
+.topic-card h3 { margin-bottom: 2px; }
+.topic-card p { margin: 0; font-size: .92rem; color: var(--text-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.topic-card .meta { font-size: .82rem; color: var(--text-soft); margin-top: 6px; }
+
+.video-card { padding: 10px; }
+.thumb {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden;
+  background: var(--glass-bg-flat);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .play {
+  position: absolute; inset: 0; margin: auto; width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; font-size: 1.1rem;
+  background: rgba(20, 16, 50, .45); border: 1px solid rgba(255,255,255,.5);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: transform .4s var(--spring);
+}
+.video-card:hover .play { transform: scale(1.12); }
+.ep-badge {
+  position: absolute; left: 8px; top: 8px; padding: 2px 10px; border-radius: var(--radius-pill);
+  font-family: var(--font-head); font-size: .78rem; color: #fff;
+  background: rgba(30, 20, 70, .55); border: 1px solid rgba(255,255,255,.35);
+}
+.video-card h3 { font-size: 1rem; margin: 10px 4px 2px; }
+.video-card .meta { margin: 0 4px 4px; font-size: .85rem; color: var(--text-soft); }
+
+/* ---------- กรอบเล่นวิดีโอ ---------- */
+.player-wrap { max-width: 980px; margin: 0 auto; }
+.player-frame {
+  padding: 8px;
+  border-radius: 28px;
+  box-shadow: var(--glass-shadow), var(--glass-highlight), 0 0 60px rgba(140, 110, 255, .35), 0 0 120px rgba(255, 120, 190, .18);
+}
+.player-frame .ratio { position: relative; aspect-ratio: 16 / 9; border-radius: 21px; overflow: hidden; background: #000; }
+.player-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player-info { margin-top: 18px; padding: 18px 20px; }
+.player-info .desc { white-space: pre-line; color: var(--text-soft); margin: 8px 0 0; }
+.ep-nav { display: flex; gap: 10px; justify-content: space-between; margin-top: 14px; }
+.ep-nav .btn { flex: 1; max-width: 260px; }
+.ep-nav .btn:last-child { margin-left: auto; }
+
+/* ---------- เอกสาร ---------- */
+.doc-list { display: grid; gap: 10px; }
+.doc-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+.doc-item .doc-ico { font-size: 1.5rem; flex: none; }
+.doc-item .doc-title { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+
+/* =============================================================
+   ปุ่ม (ทรงแคปซูล + กดแล้วยุบแบบยืดหยุ่น)
+   ============================================================= */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 9px 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-flat);
+  box-shadow: var(--glass-highlight), 0 4px 14px rgba(45, 30, 110, .10);
+  color: var(--text);
+  font-family: var(--font-head); font-weight: 400; font-size: .95rem;
+  cursor: pointer; white-space: nowrap;
+  transition: transform .45s var(--spring), background .25s, box-shadow .25s, opacity .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { background: var(--glass-bg-strong); text-decoration: none; }
+.btn:active { transform: scale(.93); transition-duration: .12s; }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn-primary {
+  background: var(--accent-grad); color: #fff; border-color: rgba(255,255,255,.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 22px rgba(91, 75, 255, .35);
+  text-shadow: 0 1px 1px rgba(0,0,0,.18);
+}
+.btn-primary:hover { background: var(--accent-grad); filter: brightness(1.07); }
+.btn-danger { color: var(--danger); }
+.btn-danger.solid { background: linear-gradient(135deg, #d6334f, #b4203f); color: #fff; border-color: rgba(255,255,255,.3); }
+.btn-sm { min-height: 34px; padding: 5px 14px; font-size: .86rem; }
+.btn-icon { width: 38px; min-height: 38px; padding: 0; }
+.btn-block { width: 100%; }
+.btn .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* =============================================================
+   ฟอร์ม
+   ============================================================= */
+.field { display: block; margin-bottom: 14px; }
+.field > span { display: block; margin: 0 0 6px 4px; font-size: .9rem; font-weight: 500; color: var(--text-soft); }
+.input, .field input, .field select, .field textarea {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--input-bg);
+  box-shadow: var(--glass-highlight);
+  outline: none;
+  transition: box-shadow .25s, border-color .25s;
+}
+.field textarea { min-height: 90px; resize: vertical; }
+.field select, select.input { appearance: none; -webkit-appearance: none; padding-right: 40px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%;
+  background-size: 5px 5px; background-repeat: no-repeat; }
+.input:focus, .field input:focus, .field select:focus, .field textarea:focus { box-shadow: 0 0 0 3px rgba(91, 75, 255, .28), var(--glass-highlight); border-color: var(--accent); }
+.field .hint { display: block; margin: 6px 4px 0; font-size: .82rem; color: var(--text-soft); }
+.field .hint.error { color: var(--danger); font-weight: 500; }
+.field .hint.ok { color: var(--ok); font-weight: 500; }
+.field input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(198, 42, 74, .2); }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+.form-row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+
+/* ตัวอย่างคลิปในฟอร์ม admin */
+.yt-preview { margin-top: 10px; border-radius: var(--radius-sm); overflow: hidden; aspect-ratio: 16 / 9; background: rgba(0,0,0,.25); }
+.yt-preview iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* =============================================================
+   หน้า Login
+   ============================================================= */
+.login-page { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+.login-card { width: 100%; max-width: 420px; padding: 34px 28px 28px; }
+.login-card .brand { justify-content: center; margin-bottom: 6px; font-size: 1.35rem; }
+.login-card .brand-logo { width: 46px; height: 46px; border-radius: 15px; font-size: 1.4rem; }
+.login-card .subtitle { text-align: center; color: var(--text-soft); margin-bottom: 24px; }
+/* ซ่อนปุ่ม "แสดงรหัสผ่าน" ที่ Edge / IE ใส่มาเอง — รหัสผ่านต้องถูกซ่อนตลอด */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear { display: none; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 50px; }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; cursor: pointer; padding: 6px 8px; border-radius: 10px; font-size: 1rem; }
+/* ปุ่มสลับโหมด นักเรียน / ครู (แบบ segmented control ของ iOS) */
+.segmented {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px; margin-bottom: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-flat); border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+}
+.segmented button {
+  border: 0; background: transparent; cursor: pointer;
+  padding: 9px 10px; border-radius: var(--radius-pill);
+  font-family: var(--font-head); font-size: .92rem; color: var(--text-soft);
+  transition: background .3s, color .3s, transform .4s var(--spring), box-shadow .3s;
+}
+.segmented button:active { transform: scale(.94); }
+.segmented button[aria-selected="true"] {
+  background: var(--glass-bg-strong); color: var(--text); font-weight: 500;
+  box-shadow: var(--glass-highlight), 0 4px 12px rgba(45, 30, 110, .12);
+}
+.login-foot { text-align: center; margin-top: 16px; font-size: .85rem; color: var(--text-soft); }
+
+/* =============================================================
+   Admin: รายการแบบแถว
+   ============================================================= */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.toolbar .input { width: auto; min-width: 200px; flex: 1; max-width: 320px; }
+.rows { display: grid; gap: 10px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+.row .row-main { flex: 1; min-width: 0; }
+.row .row-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .row-sub { font-size: .84rem; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .row-thumb { width: 96px; aspect-ratio: 16/9; border-radius: 10px; object-fit: cover; flex: none; }
+.row .order-no { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; background: var(--glass-bg-strong); font-family: var(--font-head); font-size: .9rem; }
+.row .row-actions { display: flex; gap: 6px; flex: none; }
+@media (max-width: 600px) {
+  .row { flex-wrap: wrap; }
+  .row .row-thumb { width: 84px; }
+  .row .row-actions { width: 100%; justify-content: flex-end; }
+}
+.stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-bottom: 18px; }
+.stat { padding: 16px 18px; }
+.stat b { display: block; font-family: var(--font-head); font-weight: 500; font-size: 1.8rem; line-height: 1.2; }
+.stat span { font-size: .88rem; color: var(--text-soft); }
+
+/* =============================================================
+   ว่างเปล่า / Skeleton กระจกวิบวับ
+   ============================================================= */
+.empty { text-align: center; padding: 40px 20px; color: var(--text-soft); }
+.empty .big { font-size: 2.6rem; display: block; margin-bottom: 6px; }
+
+.skeleton { position: relative; overflow: hidden; background: var(--glass-bg-flat); border: 1px solid var(--glass-border); border-radius: var(--radius); }
+.skeleton::after {
+  content: ''; position: absolute; inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-color-scheme: dark) { .skeleton::after { background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.12) 50%, transparent 80%); } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+.sk-card { height: 140px; }
+.sk-video { aspect-ratio: 16 / 11; }
+.sk-row { height: 60px; border-radius: var(--radius-sm); }
+.sk-line { height: 14px; border-radius: 8px; margin: 8px 0; }
+
+/* =============================================================
+   Toast กระจก
+   ============================================================= */
+.toast-stack {
+  position: fixed; z-index: 200;
+  top: 84px; left: 50%; transform: translateX(-50%);
+  display: grid; gap: 10px; width: calc(100% - 24px); max-width: 420px;
+  pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: 20px;
+  background: var(--glass-bg-strong);
+  pointer-events: auto;
+  animation: toast-in .55s var(--spring);
+}
+.toast.hide { animation: toast-out .3s var(--ease) forwards; }
+.toast .t-ico { font-size: 1.2rem; flex: none; }
+.toast.error { border-color: rgba(198, 42, 74, .55); }
+.toast.error .t-msg { color: var(--danger); font-weight: 500; }
+.toast.success .t-msg { color: var(--ok); font-weight: 500; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-16px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-10px) scale(.95); } }
+
+/* =============================================================
+   Modal / หน้าต่างยืนยัน
+   ============================================================= */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 150;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(14, 10, 40, .38); /* ไม่เบลอซ้อน เพื่อความลื่น */
+  animation: fade-in .25s var(--ease);
+}
+.modal {
+  width: 100%; max-width: 520px; max-height: calc(100dvh - 32px); overflow: auto;
+  padding: 24px;
+  background: var(--glass-bg-strong);
+  animation: modal-in .5s var(--spring);
+}
+.modal h2 { margin-bottom: 12px; }
+.modal .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.modal-backdrop.closing { animation: fade-out .2s forwards; }
+.modal-backdrop.closing .modal { animation: modal-out .2s forwards; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(24px) scale(.92); } }
+@keyframes modal-out { to { opacity: 0; transform: scale(.95); } }
+@media (max-width: 560px) {
+  .modal-backdrop { align-items: end; padding: 10px; }
+  .modal { border-radius: 26px; }
+}
+
+/* อนิเมชันตอนแสดงเนื้อหาใหม่ */
+.fade-up { animation: fade-up .5s var(--ease) both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } }
+
+/* =============================================================
+   ลดอนิเมชันเมื่อผู้ใช้ตั้งค่า prefers-reduced-motion
+   ============================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .bg-blobs span { animation: none; }
+  .liquid:hover { transform: none; }
+}

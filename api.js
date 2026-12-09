@@ -4,7 +4,7 @@
  * ✏️ หลัง Deploy Apps Script แล้ว ให้นำ URL ของ Web App (ลงท้ายด้วย /exec)
  *    มาวางแทนค่าด้านล่างนี้
  */
-const API_URL = 'https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbyhTZu-KlpcCGOKDUR2xGQ9N_wpps2pFimA8N2mQdhCt_M6b2J37WtXMtff1OFGJSX5Gg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyhTZu-KlpcCGOKDUR2xGQ9N_wpps2pFimA8N2mQdhCt_M6b2J37WtXMtff1OFGJSX5Gg/exec';
 
 const SESSION_KEY = 'mathclip_session';
 
